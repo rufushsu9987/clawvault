@@ -1,0 +1,46 @@
+{
+  "agents": {
+    "defaults": {
+      "workspace": "./openclaw/workspace",
+      "sandbox": {
+        "mode": "all",
+        "backend": "openshell",
+        "scope": "session",
+        "workspaceAccess": "ro"
+      }
+    },
+    "entries": {
+      "clawvault": {
+        "name": "ClawVault",
+        "workspace": "./openclaw/workspace",
+        "sandbox": {
+          "mode": "all",
+          "backend": "openshell",
+          "scope": "session",
+          "workspaceAccess": "ro"
+        }
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "openshell": {
+        "enabled": true,
+        "config": {
+          "from": "clawvault-sandbox:local",
+          "mode": "mirror",
+          "policy": "/etc/clawvault/openshell-policy.yaml",
+          "autoProviders": false,
+          "timeoutSeconds": 180,
+          "remoteWorkspaceDir": "/sandbox",
+          "remoteAgentWorkspaceDir": "/sandbox/agent"
+        }
+      }
+    }
+  },
+  "skills": {
+    "load": {
+      "extraDirs": ["./openclaw/skills"]
+    }
+  }
+}

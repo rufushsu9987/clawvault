@@ -1,0 +1,6 @@
+{
+  "name": "clawvault-kb",
+  "version": "1.0.0",
+  "description": "Cited offline RAG over the ClawVault internal knowledge base.",
+  "compatibility": "openclaw>=2026.5.12"
+}
