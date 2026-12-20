@@ -1,0 +1,17 @@
+[project]
+name = "clawvault"
+version = "1.0.0"
+description = "Internal knowledge-base RAG agent with NVIDIA OpenShell prompt-injection defense"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+clawvault = "clawvault.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

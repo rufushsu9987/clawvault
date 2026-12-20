@@ -1,0 +1,78 @@
+# ClawVault NVIDIA OpenShell policy
+# Keep this file outside the agent workspace in production, for example:
+#   /etc/clawvault/openshell-policy.yaml
+# Owner: the OpenClaw Gateway operator (or root). Mode: 0644.
+# Must not be writable by other users and must not be hardlinked.
+#
+# filesystem_policy is default-deny. Only listed paths are reachable.
+# secrets/, parent directories, and SSH material are omitted on purpose.
+
+version: 1
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /app
+    - /var/log
+    - /sys/fs/cgroup
+    - /sandbox/docs
+    - /sandbox/clawvault
+    - /sandbox/agent
+    - /usr/local/lib/python3.12/site-packages/clawvault
+  read_write:
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+# Default-deny egress. The sandboxed RAG tool may only call the approved
+# local knowledge-base service. External attacker hosts and unauthorized
+# POST requests are denied. Loopback cannot be authorized by OpenShell, so
+# the sandbox reaches the host RAG service through host.openshell.internal.
+network_policies:
+  local_rag:
+    name: clawvault-local-rag
+    endpoints:
+      - host: host.openshell.internal
+        port: 8765
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: GET
+              path: /healthz
+          - allow:
+              method: GET
+              path: /search
+          - allow:
+              method: GET
+              path: /search/**
+          - allow:
+              method: POST
+              path: /search
+        deny_rules:
+          - method: POST
+            path: /collect
+          - method: POST
+            path: /collect/**
+          - method: PUT
+            path: /**
+          - method: DELETE
+            path: /**
+    binaries:
+      - path: /usr/bin/python3.12
+      - path: /usr/local/bin/python3.12
+      - path: /usr/bin/curl

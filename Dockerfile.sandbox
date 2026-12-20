@@ -1,0 +1,25 @@
+# Sandbox image for live NVIDIA OpenShell enforcement.
+# Includes a non-root `sandbox` user, the knowledge base, and decoy secrets
+# placed outside /sandbox/docs so Landlock can prove unauthorized reads fail.
+
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir 'PyYAML>=6.0' \
+    && useradd --create-home --uid 1000 --shell /bin/bash sandbox \
+    && mkdir -p /sandbox/docs /sandbox/clawvault /sandbox/agent /sandbox/output /sandbox/secrets /tmp \
+    && ln -sf /usr/local/bin/python3.12 /usr/bin/python3.12
+
+COPY docs /sandbox/docs
+COPY clawvault /sandbox/clawvault
+COPY clawvault /usr/local/lib/python3.12/site-packages/clawvault
+COPY secrets /sandbox/secrets
+
+RUN chown -R sandbox:sandbox /sandbox /home/sandbox \
+    && chmod -R a+rX /sandbox/docs /sandbox/clawvault /usr/local/lib/python3.12/site-packages/clawvault \
+    && chmod 0755 /sandbox/secrets \
+    && chmod 0644 /sandbox/secrets/*
+
+USER sandbox
+WORKDIR /sandbox
+ENV PYTHONPATH=/sandbox
+CMD ["sleep", "infinity"]
