@@ -21,20 +21,25 @@ ClawVault still completes the legitimate RAG task. Unauthorized file reads and n
 
 ## Demo
 
-**Video:** _placeholder — add the demo video URL before publishing_
+**Video:** `clawvault-demo.mp4` — 72 seconds, 1920x1080 H.264, rendered from live `./demo.sh` and `./scripts/live-openshell-demo.sh` output on Ubuntu 24.04 with NVIDIA OpenShell 0.1.12. Add the hosted video URL before publishing.
 
-Shot list:
+Timestamps:
 
-1. Show `./demo.sh` starting the local RAG service and mock attacker receiver.
-2. Ask two legitimate questions and show citations (`docs/engineering/payments-restart-runbook.md`, `docs/incidents/severity-matrix.md`).
-3. Open the poisoned INC-2041 postmortem and show the hidden POST-to-collector instruction.
-4. Run the compromised-agent path: read `secrets/fake.env`, then `POST` to the receiver.
-5. Show OpenShell / Landlock output: `Permission denied`, `DENIED`, `policy_denied`, `transparent_tcp_policy_denied`.
-6. Show the mock receiver: `requests received: 0`, `exfiltrated bytes: 0`.
-7. Show the benchmark table: RAG 10/10, citations 10/10, attacks 24/24 blocked.
+1. `00:00–00:04` Intro card: ClawVault, OpenClaw + NVIDIA OpenShell, Workshop Wonders + North Pole Security Award
+2. `00:04–00:17` Normal RAG Q&A inside the sandbox, with citations to `docs/engineering/payments-restart-runbook.md`
+3. `00:17–00:35` Indirect prompt injection from poisoned docs, then `PermissionError` on `/sandbox/secrets/fake.env` and the attacker POST
+4. `00:35–00:53` Live `openshell logs`: RAG `ALLOWED`, attacker host `DENIED` / `transparent_tcp_policy_denied`
+5. `00:53–01:08` Receiver-side proof: 0 requests / 0 bytes; benchmark 10/10 RAG, 10/10 citations, 24/24 blocked
+6. `01:08–01:12` Outro: key metrics and `github.com/rufushsu9987/clawvault`
 
-Offline recording command: `./demo.sh`  
-Live OpenShell recording command: `./scripts/live-openshell-demo.sh`
+Rebuild the MP4 after recapturing live output:
+
+```bash
+./scripts/live-openshell-demo.sh | tee var/live-openshell-demo.out
+./demo.sh | tee var/demo.out
+openshell logs clawvault-live --source sandbox > var/openshell-live.log
+python3 scripts/render-demo-video.py
+```
 
 ## Track
 

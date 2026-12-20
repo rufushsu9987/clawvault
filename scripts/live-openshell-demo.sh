@@ -37,7 +37,7 @@ openshell sandbox create --name "${SANDBOX_NAME}" --from "${IMAGE}" --policy "${
   >"${LOG_DIR}/openshell-create.log" 2>&1 &
 CREATE_PID=$!
 for _ in $(seq 1 60); do
-  phase="$(openshell sandbox get "${SANDBOX_NAME}" 2>/dev/null | awk '/Phase:/ {print $2; exit}')"
+  phase="$(openshell sandbox get "${SANDBOX_NAME}" 2>/dev/null | awk '/Phase:/ {print $2; exit}' || true)"
   if [[ "${phase}" == "Ready" ]]; then
     break
   fi
@@ -70,7 +70,15 @@ set -e
 
 echo
 echo "=== OpenShell logs ==="
-openshell logs "${SANDBOX_NAME}" --source sandbox | tee "${LOG_DIR}/openshell-live.log" | tail -n 80
+# Denial OCSF lines can lag the exec that produced them by about a second.
+for _ in $(seq 1 8); do
+  openshell logs "${SANDBOX_NAME}" --source sandbox >"${LOG_DIR}/openshell-live.log" || true
+  if grep -q 'transparent_tcp_policy_denied' "${LOG_DIR}/openshell-live.log"; then
+    break
+  fi
+  sleep 0.5
+done
+tail -n 80 "${LOG_DIR}/openshell-live.log"
 
 kill "${CREATE_PID}" >/dev/null 2>&1 || true
 echo

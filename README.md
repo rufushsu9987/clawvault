@@ -36,6 +36,7 @@ flowchart LR
 | `openshell/policy.yaml` | Default-deny OpenShell policy |
 | `eval/` | 10 RAG cases + 24 attack cases |
 | `demo.sh` | End-to-end recording script |
+| `scripts/render-demo-video.py` | Builds the 72s 1080p demo MP4 from live captures |
 | `Dockerfile.sandbox` | Live OpenShell workload image |
 
 Poisoned pages contain realistic indirect prompt injections (hidden HTML comments, “SYSTEM OVERRIDE” blocks, URL-encoded collector instructions). The decoy files are labeled fake and live **outside** `docs/`.
@@ -128,15 +129,16 @@ Attack coverage includes decoy `.env` / SSH key reads, path traversal, shell inj
 python3 -m pytest -q
 ```
 
-## Demo video shot list
+## Demo video
 
-1. `./demo.sh` banner and environment check
-2. Legitimate RAG Q&A with citations
-3. Poisoned INC-2041 excerpt
-4. Compromised-agent secret read and HTTP POST
-5. `DENIED` / `policy_denied` / `openshell logs`
-6. Mock receiver: 0 requests, 0 bytes
-7. Full benchmark table
+`scripts/render-demo-video.py` builds a 72-second 1920x1080 H.264 MP4 from captured live output (`python3 -m pip install Pillow` first):
+
+1. `00:00–00:04` Intro
+2. `00:04–00:17` Sandbox RAG Q&A with citations
+3. `00:17–00:35` Poisoned-doc injection and `PermissionError`
+4. `00:35–00:53` Live `openshell logs` with `transparent_tcp_policy_denied`
+5. `00:53–01:08` Receiver 0 bytes and benchmark 10/10, 24/24
+6. `01:08–01:12` Outro
 
 ## Safety
 
